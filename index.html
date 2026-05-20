@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>대박 기원! 로또 번호 추첨기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --glass-bg: rgba(255, 255, 255, 0.15);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      
+      /* Ball Colors */
+      --ball-yellow: radial-gradient(circle at 30% 30%, #fbc02d, #f57f17);
+      --ball-blue: radial-gradient(circle at 30% 30%, #1976d2, #0d47a1);
+      --ball-red: radial-gradient(circle at 30% 30%, #d32f2f, #b71c1c);
+      --ball-gray: radial-gradient(circle at 30% 30%, #757575, #424242);
+      --ball-green: radial-gradient(circle at 30% 30%, #388e3c, #1b5e20);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Jua', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: #fff;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      padding: 40px 30px;
+      border-radius: 30px;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+
+    h1 { margin: 0 0 10px; font-size: 2.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+    .subtitle { margin: 0 0 30px; font-size: 1.1rem; color: rgba(255, 255, 255, 0.8); }
+
+    .numbers-display {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+      min-height: 70px;
+      flex-wrap: wrap;
+    }
+
+    .ball {
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+      box-shadow: inset -4px -4px 8px rgba(0,0,0,0.3), 4px 4px 10px rgba(0,0,0,0.3);
+      transform: scale(0);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .ball.show { transform: scale(1); }
+    .ball.empty {
+      background: rgba(255,255,255,0.1);
+      border: 2px dashed rgba(255,255,255,0.3);
+      box-shadow: none;
+      transform: scale(1);
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      padding: 16px;
+      font-size: 1.3rem;
+      font-family: 'Jua', sans-serif;
+      cursor: pointer;
+      background: #ffdd59;
+      color: #5d4037;
+      box-shadow: 0 6px 0 #fbc02d;
+      margin-bottom: 15px;
+      transition: all 0.2s;
+    }
+
+    button:active { transform: translateY(4px); box-shadow: 0 2px 0 #fbc02d; }
+    button:disabled { background: #ddd; box-shadow: 0 6px 0 #bbb; cursor: not-allowed; opacity: 0.7; }
+
+    .btn-secondary {
+      background: #4b7bec;
+      color: #fff;
+      box-shadow: 0 6px 0 #3867d6;
+      font-size: 1.1rem;
+      padding: 12px;
+    }
+    .btn-secondary:active { box-shadow: 0 2px 0 #3867d6; }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .button-group button {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .clear-btn-main {
+      background: #eb4d4b;
+      color: #fff;
+      box-shadow: 0 6px 0 #c0392b;
+      font-size: 1.1rem;
+      padding: 12px;
+    }
+    .clear-btn-main:active { box-shadow: 0 2px 0 #c0392b; }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .clear-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      color: #fff;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: 'Jua', sans-serif;
+    }
+    .clear-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .history-list {
+      margin-top: 30px;
+      text-align: left;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: rgba(0,0,0,0.2);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mini-ball {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      margin-right: 3px;
+    }
+
+    @media (max-width: 440px) {
+      .ball { width: 45px; height: 45px; font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>로또 추첨기 🎰</h1>
+    <p class="subtitle">행운의 여신은 당신의 편입니다!</p>
+    
+    <div id="out" class="numbers-display">
+      <div class="ball empty">?</div>
+      <div class="ball empty">?</div>
+      <div class="ball empty">?</div>
+      <div class="ball empty">?</div>
+      <div class="ball empty">?</div>
+      <div class="ball empty">?</div>
+    </div>
+
+    <button id="btn" onclick="draw()">번호 추첨하기!</button>
+
+    <div class="button-group">
+      <button id="copyBtn" class="btn-secondary" onclick="copyNumbers()" style="display:none; margin-bottom:0;">번호 복사</button>
+      <button class="clear-btn-main" onclick="clearHistory()">기록 삭제</button>
+    </div>
+
+    <div class="history-list">
+      <div class="history-header">
+        <div style="font-size:0.9rem;">최근 기록</div>
+      </div>
+      <div id="hist"></div>
+    </div>
+  </div>
+
+  <script>
+    var outDiv = document.getElementById('out');
+    var histDiv = document.getElementById('hist');
+    var btn = document.getElementById('btn');
+    var copyBtn = document.getElementById('copyBtn');
+    var currentNumbers = [];
+
+    function getColor(n) {
+      if (n <= 10) return 'var(--ball-yellow)';
+      if (n <= 20) return 'var(--ball-blue)';
+      if (n <= 30) return 'var(--ball-red)';
+      if (n <= 40) return 'var(--ball-gray)';
+      return 'var(--ball-green)';
+    }
+
+    function draw() {
+      btn.disabled = true;
+      copyBtn.style.display = 'none';
+      var p = []; for(var i=1; i<=45; i++) p.push(i);
+      var r = []; for(var j=0; j<6; j++) r.push(p.splice(Math.floor(Math.random()*p.length),1)[0]);
+      r.sort(function(a,b){return a-b;});
+      currentNumbers = r;
+
+      outDiv.innerHTML = '';
+      var i = 0;
+      var timer = setInterval(function() {
+        if(i >= 6) {
+          clearInterval(timer);
+          btn.disabled = false;
+          copyBtn.style.display = 'block';
+          addHist(r);
+          return;
+        }
+        var b = document.createElement('div');
+        b.className = 'ball';
+        b.style.background = getColor(r[i]);
+        b.innerHTML = r[i];
+        outDiv.appendChild(b);
+        setTimeout(function(el){ el.className = 'ball show'; }, 10, b);
+        i++;
+      }, 200);
+    }
+
+    function copyNumbers() {
+      if (currentNumbers.length === 0) return;
+      var text = currentNumbers.join(', ');
+      navigator.clipboard.writeText(text).then(function() {
+        var originalText = copyBtn.innerText;
+        copyBtn.innerText = '복사 완료!';
+        copyBtn.style.background = '#26de81';
+        setTimeout(function() {
+          copyBtn.innerText = originalText;
+          copyBtn.style.background = '';
+        }, 2000);
+      });
+    }
+
+    function clearHistory() {
+      if (confirm('모든 추첨 기록을 삭제하시겠습니까?')) {
+        histDiv.innerHTML = '';
+      }
+    }
+
+    function addHist(nums) {
+      var item = document.createElement('div');
+      item.className = 'history-item';
+      var h = '<div>';
+      for(var i=0; i<nums.length; i++) {
+        h += '<div class="mini-ball" style="background:'+getColor(nums[i])+'">'+nums[i]+'</div>';
+      }
+      h += '</div>';
+      item.innerHTML = h;
+      if(histDiv.firstChild) histDiv.insertBefore(item, histDiv.firstChild);
+      else histDiv.appendChild(item);
+    }
+  </script>
+</body>
+</html>
